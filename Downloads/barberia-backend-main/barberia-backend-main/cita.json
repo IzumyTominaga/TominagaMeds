@@ -1,0 +1,7 @@
+{
+"fechaHora": "2026-03-03T16:00:00",
+"servicio": "Corte",
+"precio": 25.00,
+"barberiaId": 1,
+"cliente": {"id": 1}
+}

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbería TOMINAGA - Elite Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #fbbf24; 
+            --primary-hover: #d97706;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --accent: #3b82f6;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-dark); 
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container { max-width: 1200px; margin: auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 20px;
+        }
+
+        h1 { font-weight: 700; letter-spacing: -1px; margin: 0; font-size: 2rem; }
+        h1 span { color: var(--primary); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px; }
+
+        .card { 
+            background: var(--card-bg); 
+            padding: 24px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+            transition: transform 0.2s;
+        }
+
+        .card:hover { transform: translateY(-3px); }
+
+        h2 { font-size: 1.1rem; margin-top: 0; display: flex; align-items: center; gap: 10px; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Formulario */
+        input { 
+            width: 100%; padding: 12px 16px; margin: 8px 0; 
+            border: 1px solid #334155; border-radius: 8px; 
+            background: #0f172a; color: white; font-size: 14px;
+            box-sizing: border-box; outline: none; transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2); }
+
+        .btn { 
+            padding: 12px; border: none; border-radius: 8px; cursor: pointer; 
+            font-weight: 600; width: 100%; transition: 0.3s; font-family: 'Inter'; margin-top: 5px;
+        }
+
+        .btn-reg { background: var(--primary); color: #000; }
+        .btn-reg:hover { background: var(--primary-hover); }
+
+        .btn-cita { background: var(--accent); color: white; }
+        .btn-cita:hover { opacity: 0.9; }
+
+        /* Reporte de Caja */
+        .stats-container { text-align: center; padding: 10px 0; }
+        .money { font-size: 2.5rem; color: var(--success); font-weight: 800; display: block; text-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
+        .stats-label { color: var(--text-muted); text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
+
+        /* Gráfica */
+        .chart-container { position: relative; height: 200px; width: 100%; }
+
+        /* Tabla */
+        .table-container { overflow-x: auto; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { color: var(--text-muted); font-size: 12px; text-transform: uppercase; padding: 15px; border-bottom: 1px solid #334155; }
+        td { padding: 15px; border-bottom: 1px solid #1e293b; font-size: 14px; }
+
+        .badge { 
+            padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700;
+            background: #334155; color: var(--text-muted);
+        }
+        .badge-ok { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+
+        .action-btns { display: flex; gap: 8px; }
+        .btn-sm { padding: 6px 12px; border-radius: 6px; font-size: 11px; border: none; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid var(--danger); }
+        .btn-periodo { background: #334155; color: white; }
+        .btn-periodo.active { background: var(--primary); color: black; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>💈 Barbería<span>TOMINAGA</span></h1>
+        <div id="reloj" style="color: var(--text-muted); font-weight: 600;"></div>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <h2>💰 Balance del Día</h2>
+            <div class="stats-container">
+                <span id="caja-total" class="money">$0.00</span>
+                <span class="stats-label">Ingresos Totales Hoy</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>📊 Rendimiento</h2>
+                <div class="action-btns">
+                    <button class="btn-sm btn-periodo active" onclick="cambiarPeriodo('dia', this)">D</button>
+                    <button class="btn-sm btn-periodo" onclick="cambiarPeriodo('semana', this)">S</button>
+                    <button class="btn-sm btn-periodo" onclick="cambiarPeriodo('mes', this)">M</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="graficaIngresos"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>👤 Nuevo Cliente</h2>
+            <form id="form-cliente">
+                <input type="text" id="c-nom" placeholder="Nombre completo" required>
+                <input type="text" id="c-tel" placeholder="Teléfono" required>
+                <button type="submit" class="btn btn-reg">REGISTRAR</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📅 Agendar Cita</h2>
+            <form id="form-cita">
+                <input list="lista-busqueda" id="search-cli" placeholder="Buscar cliente..." oninput="vincularID(this.value)" required>
+                <datalist id="lista-busqueda"></datalist>
+                <input type="hidden" id="id-oculto">
+                
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" step="0.01" id="precio" placeholder="Precio ($)" required>
+                    <input type="datetime-local" id="fecha" required>
+                </div>
+                <button type="submit" class="btn btn-cita">CONFIRMAR TURNO</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2>📝 Listado de Citas</h2>
+            <input type="text" id="filtro-tabla" placeholder="🔍 Buscar por nombre..." 
+                   style="width: 250px; margin: 0;" onkeyup="filtrarCitas()">
+        </div>
+        <div class="table-container">
+            <table id="tabla-citas">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Monto</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = "barberia-backend-production-823c.up.railway.app";
+    let miGrafica = null;
+    let misClientes = [];
+    let datosCitasGlobal = [];
+    let periodoActual = 'dia';
+
+    // Inicialización
+    setInterval(() => {
+        const reloj = document.getElementById('reloj');
+        if(reloj) reloj.innerText = new Date().toLocaleTimeString();
+    }, 1000);
+
+    function resetFechaInput() {
+        const ahora = new Date();
+        ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
+        document.getElementById('fecha').value = ahora.toISOString().slice(0, 16);
+    }
+
+    // Lógica de Datos
+    function cargarTodo() {
+        // 1. Clientes
+        fetch(`${API}/clientes`).then(r => r.json()).then(data => {
+            misClientes = data;
+            document.getElementById('lista-busqueda').innerHTML = data.map(c => `<option value="${c.nombre}">`).join('');
+        });
+
+        // 2. Reporte Caja
+        fetch(`${API}/citas/caja/reporte`).then(r => r.json()).then(data => {
+            const total = data.totalCaja || 0;
+            document.getElementById('caja-total').innerText = `$${total.toFixed(2)}`;
+        });
+
+        // 3. Citas y Gráfica
+        fetch(`${API}/citas`).then(r => r.json()).then(data => {
+            datosCitasGlobal = data;
+            
+            // Llenar Tabla
+            const tbody = document.getElementById('tabla-citas').querySelector('tbody');
+            tbody.innerHTML = data.slice().reverse().map(c => `
+                <tr>
+                    <td style="font-weight: 600;">${c.cliente ? c.cliente.nombre : 'Invitado'}</td>
+                    <td style="color: var(--success); font-weight: 700;">$${(c.precio || 0).toFixed(2)}</td>
+                    <td><span class="badge ${c.estado==='COMPLETADA'?'badge-ok':''}">${c.estado}</span></td>
+                    <td class="action-btns">
+                        ${c.estado==='PENDIENTE' 
+                            ? `<button class="btn-sm btn-success" onclick="completar(${c.id})">Cobrar</button>` 
+                            : '<span>✅</span>'}
+                        <button class="btn-sm btn-danger" onclick="eliminar(${c.id})">Borrar</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            actualizarGrafica(data);
+        });
+    }
+
+    // Lógica Gráfica
+    function cambiarPeriodo(p, btn) {
+        periodoActual = p;
+        document.querySelectorAll('.btn-periodo').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        actualizarGrafica(datosCitasGlobal);
+    }
+
+    function actualizarGrafica(citas) {
+        const ctx = document.getElementById('graficaIngresos').getContext('2d');
+        const completadas = citas.filter(c => c.estado === 'COMPLETADA');
+        
+        let agrupa = {};
+        completadas.forEach(c => {
+            const fecha = new Date(c.fechaHora);
+            let clave = "";
+
+            if (periodoActual === 'dia') clave = fecha.toLocaleDateString();
+            else if (periodoActual === 'semana') {
+                const start = new Date(fecha.getFullYear(), 0, 1);
+                const week = Math.ceil((((fecha - start) / 86400000) + start.getDay() + 1) / 7);
+                clave = `Sem. ${week}`;
+            }
+            else if (periodoActual === 'mes') clave = fecha.toLocaleString('es-ES', { month: 'short' });
+
+            agrupa[clave] = (agrupa[clave] || 0) + c.precio;
+        });
+
+        const etiquetas = Object.keys(agrupa).slice(-7);
+        const montos = etiquetas.map(k => agrupa[k]);
+
+        if (miGrafica) miGrafica.destroy();
+
+        miGrafica = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: etiquetas,
+                datasets: [{
+                    data: montos,
+                    borderColor: '#fbbf24',
+                    backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#fbbf24'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#334155' }, ticks: { color: '#94a3b8', font: {size: 10}} },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8', font: {size: 10}} }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    // Eventos
+    function vincularID(val) {
+        const c = misClientes.find(x => x.nombre === val);
+        document.getElementById('id-oculto').value = c ? c.id : "";
+    }
+
+    document.getElementById('form-cita').onsubmit = (e) => {
+        e.preventDefault();
+        const idCliente = document.getElementById('id-oculto').value;
+        if(!idCliente) return alert("⚠️ Selecciona un cliente de la lista.");
+
+        const body = {
+            fechaHora: document.getElementById('fecha').value + ":00",
+            precio: parseFloat(document.getElementById('precio').value),
+            cliente: { id: parseInt(idCliente) },
+            servicio: 1
+        };
+
+        fetch(`${API}/citas`, { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' }, 
+            body: JSON.stringify(body) 
+        }).then(() => { e.target.reset(); resetFechaInput(); cargarTodo(); });
+    };
+
+    document.getElementById('form-cliente').onsubmit = (e) => {
+        e.preventDefault();
+        const body = { nombre: document.getElementById('c-nom').value, telefono: document.getElementById('c-tel').value };
+        fetch(`${API}/clientes`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) })
+        .then(() => { e.target.reset(); cargarTodo(); alert("Cliente guardado"); });
+    };
+
+    function completar(id) {
+        fetch(`${API}/citas/${id}/completar`, { method:'PUT' }).then(() => cargarTodo());
+    }
+
+    function eliminar(id) {
+        if(confirm("¿Eliminar registro?")) {
+            fetch(`${API}/citas/${id}`, { method:'DELETE' }).then(() => cargarTodo());
+        }
+    }
+
+    function filtrarCitas() {
+        const texto = document.getElementById('filtro-tabla').value.toLowerCase();
+        const filas = document.getElementById('tabla-citas').querySelector('tbody').rows;
+        Array.from(filas).forEach(f => {
+            f.style.display = f.cells[0].innerText.toLowerCase().includes(texto) ? "" : "none";
+        });
+    }
+
+    resetFechaInput();
+    cargarTodo();
+</script>
+</body>
+</html>
