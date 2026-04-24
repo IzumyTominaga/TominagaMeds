@@ -1,14 +1,13 @@
 package com.barberia_api.service;
 
 import com.barberia_api.model.Cita;
+import com.barberia_api.model.Receta;
 import com.barberia_api.repository.CitaRepository;
-import java.math.BigDecimal;
+import com.barberia_api.repository.RecetaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 @Service
 public class CitaService {
@@ -16,56 +15,81 @@ public class CitaService {
     @Autowired
     private CitaRepository citaRepository;
 
-    // =========================================================================
-    // 🛡️ DEFENSA 1: CREACIÓN SEGURA DE CITAS
-    // =========================================================================
+    @Autowired
+    private RecetaRepository recetaRepository;
+
+   
     @Transactional
     public Cita agendarCita(Cita nuevaCita) {
-        
-        // 1. Bloqueo de precios negativos (Anti-robo)
-      
-          if (nuevaCita.getPrecio() != null && nuevaCita.getPrecio().compareTo(BigDecimal.ZERO) < 0) {
-    throw new IllegalArgumentException("El precio no puede ser negativo. ¡Buen intento!");
-}
-        // 2. Bloqueo de viajes en el tiempo (Opcional, pero recomendado)
-        if (nuevaCita.getFechaHora() != null && nuevaCita.getFechaHora().isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("No puedes agendar citas en el pasado.");
+
+        // A. Validación de tiempo: No agendar en el pasado
+        if (nuevaCita.getFechaHora().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("No se pueden agendar consultas en el pasado.");
         }
 
-        // 3. Bloqueo de sobreescritura de horarios (Ataque de colisión)
-        Optional<Cita> citaExistente = citaRepository.findByFechaHora(nuevaCita.getFechaHora());
-        if (citaExistente.isPresent()) {
-            // Si encuentra una cita a esa misma hora, aborta la operación inmediatamente
-            throw new IllegalStateException("Este horario ya está reservado por otro cliente.");
+        // B. Validación de Doctor: ¿Está ocupado?
+        boolean doctorOcupado = citaRepository.existsByDoctorIdAndFechaHora(
+                nuevaCita.getDoctor().getId(),
+                nuevaCita.getFechaHora()
+        );
+        if (doctorOcupado) {
+            throw new IllegalStateException("El doctor ya tiene una consulta programada para esa hora.");
         }
 
-        // Forzamos el estado a PENDIENTE por seguridad, sin importar qué envíe el frontend
-        nuevaCita.setEstado("PENDIENTE");
-        
+        // C. Validación de Paciente: ¿Ya tiene otra cita a esa misma hora?
+        boolean pacienteOcupado = citaRepository.existsByPacienteIdAndFechaHora(
+                nuevaCita.getPaciente().getId(),
+                nuevaCita.getFechaHora()
+        );
+        if (pacienteOcupado) {
+            throw new IllegalStateException("El paciente ya tiene otra cita agendada a esta misma hora.");
+        }
+
+        // D. Respetar el estado enviado desde el frontend; si no viene, usar PROGRAMADA
+        if (nuevaCita.getEstado() == null || nuevaCita.getEstado().isBlank()) {
+            nuevaCita.setEstado("PROGRAMADA");
+        }
+
         return citaRepository.save(nuevaCita);
     }
 
-    // =========================================================================
-    // 🛡️ DEFENSA 2: COBRO SEGURO Y ÚNICO
-    // =========================================================================
+    
     @Transactional
-    public Cita completarCita(Long id) {
-        
-        // 1. Buscamos la cita. Si no existe, lanzamos error en vez de colapsar.
-        Cita cita = citaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("La cita solicitada no existe."));
+    public Cita completarConsultaConReceta(Long citaId, String diagnostico, String indicaciones) {
 
-        // 2. Bloqueo de cobro doble (Idempotencia)
+        // 1. Verificar existencia de la cita
+        Cita cita = citaRepository.findById(citaId)
+                .orElseThrow(() -> new IllegalArgumentException("La cita no existe."));
+
+        // 2. Evitar doble finalización
         if ("COMPLETADA".equals(cita.getEstado())) {
-            throw new IllegalStateException("Esta cita ya fue marcada como completada anteriormente.");
+            throw new IllegalStateException("Esta consulta ya fue finalizada anteriormente.");
         }
 
-        // Aquí podrías agregar lógica extra de forma segura (ej. sumar "totalGastado" al Cliente)
-        // cliente.setTotalGastado(cliente.getTotalGastado() + cita.getPrecio());
-        // clienteRepository.save(cliente);
+        // 3. Crear la receta vinculada
+        Receta nuevaReceta = new Receta();
+        nuevaReceta.setDiagnostico(diagnostico);
+        nuevaReceta.setIndicaciones(indicaciones);
+        nuevaReceta.setFechaEmision(LocalDateTime.now());
+        nuevaReceta.setCita(cita);
+        recetaRepository.save(nuevaReceta);
 
-        // 3. Cambiamos el estado y guardamos
+        // 4. Actualizar estado de la cita
         cita.setEstado("COMPLETADA");
         return citaRepository.save(cita);
     }
+    
+    @Transactional
+public void eliminarCita(Long citaId) {
+    Cita cita = citaRepository.findById(citaId)
+            .orElseThrow(() -> new IllegalArgumentException("La cita no existe."));
+
+    // Si tiene receta asociada, la eliminamos primero para evitar error de FK
+    Receta receta = recetaRepository.findByCitaId(citaId);
+    if (receta != null) {
+        recetaRepository.delete(receta);
+    }
+
+    citaRepository.delete(cita);
+}
 }

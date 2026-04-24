@@ -3,357 +3,503 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Barbería TOMINAGA - Elite Management</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
+    <title>MedCore — Acceso al Sistema</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
         :root {
-            --bg-dark: #0f172a;
-            --card-bg: #1e293b;
-            --primary: #fbbf24; 
-            --primary-hover: #d97706;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --success: #10b981;
-            --danger: #ef4444;
-            --accent: #3b82f6;
+            --bg: #050a14;
+            --surface: rgba(255,255,255,0.04);
+            --border: rgba(255,255,255,0.08);
+            --accent: #00e5ff;
+            --accent2: #7b5ea7;
+            --text: #e8edf5;
+            --muted: rgba(232,237,245,0.45);
+            --error: #ff4d6d;
+            --success: #00e5a0;
         }
 
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: var(--bg-dark); 
-            color: var(--text-main);
-            margin: 0;
-            padding: 20px;
+        html, body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            overflow: hidden;
         }
 
-        .container { max-width: 1200px; margin: auto; }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            border-bottom: 1px solid #334155;
-            padding-bottom: 20px;
+        /* ── Animated Background ── */
+        .bg-canvas {
+            position: fixed; inset: 0; z-index: 0; overflow: hidden;
+        }
+        .bg-canvas::before {
+            content: '';
+            position: absolute; inset: -50%;
+            background: 
+                radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,229,255,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 90%, rgba(123,94,167,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 60% 40%, rgba(0,229,160,0.06) 0%, transparent 50%);
+            animation: drift 18s ease-in-out infinite alternate;
+        }
+        @keyframes drift {
+            0%   { transform: translate(0,0) rotate(0deg); }
+            100% { transform: translate(30px, 20px) rotate(3deg); }
         }
 
-        h1 { font-weight: 700; letter-spacing: -1px; margin: 0; font-size: 2rem; }
-        h1 span { color: var(--primary); }
-
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px; }
-
-        .card { 
-            background: var(--card-bg); 
-            padding: 24px; 
-            border-radius: 16px; 
-            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
-            border: 1px solid #334155;
-            transition: transform 0.2s;
+        /* Grid lines */
+        .bg-grid {
+            position: fixed; inset: 0; z-index: 0;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
         }
 
-        .card:hover { transform: translateY(-3px); }
-
-        h2 { font-size: 1.1rem; margin-top: 0; display: flex; align-items: center; gap: 10px; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
-
-        /* Formulario */
-        input { 
-            width: 100%; padding: 12px 16px; margin: 8px 0; 
-            border: 1px solid #334155; border-radius: 8px; 
-            background: #0f172a; color: white; font-size: 14px;
-            box-sizing: border-box; outline: none; transition: 0.3s;
+        /* Floating particles */
+        .particles {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            width: 2px; height: 2px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0;
+            animation: floatUp var(--dur, 8s) ease-in infinite;
+            animation-delay: var(--delay, 0s);
+        }
+        @keyframes floatUp {
+            0%   { opacity: 0; transform: translateY(0) scale(1); }
+            10%  { opacity: 0.6; }
+            90%  { opacity: 0.2; }
+            100% { opacity: 0; transform: translateY(-100vh) scale(0.3); }
         }
 
-        input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2); }
-
-        .btn { 
-            padding: 12px; border: none; border-radius: 8px; cursor: pointer; 
-            font-weight: 600; width: 100%; transition: 0.3s; font-family: 'Inter'; margin-top: 5px;
+        /* ── Layout ── */
+        .page {
+            position: relative; z-index: 1;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
         }
 
-        .btn-reg { background: var(--primary); color: #000; }
-        .btn-reg:hover { background: var(--primary-hover); }
-
-        .btn-cita { background: var(--accent); color: white; }
-        .btn-cita:hover { opacity: 0.9; }
-
-        /* Reporte de Caja */
-        .stats-container { text-align: center; padding: 10px 0; }
-        .money { font-size: 2.5rem; color: var(--success); font-weight: 800; display: block; text-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
-        .stats-label { color: var(--text-muted); text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
-
-        /* Gráfica */
-        .chart-container { position: relative; height: 200px; width: 100%; }
-
-        /* Tabla */
-        .table-container { overflow-x: auto; margin-top: 10px; }
-        table { width: 100%; border-collapse: collapse; text-align: left; }
-        th { color: var(--text-muted); font-size: 12px; text-transform: uppercase; padding: 15px; border-bottom: 1px solid #334155; }
-        td { padding: 15px; border-bottom: 1px solid #1e293b; font-size: 14px; }
-
-        .badge { 
-            padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700;
-            background: #334155; color: var(--text-muted);
+        /* ── Left Panel ── */
+        .left-panel {
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: flex-start;
+            padding: 80px;
+            border-right: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
         }
-        .badge-ok { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .left-panel::after {
+            content: '';
+            position: absolute; right: -1px; top: 20%; bottom: 20%;
+            width: 1px;
+            background: linear-gradient(transparent, var(--accent), transparent);
+            opacity: 0.5;
+        }
 
-        .action-btns { display: flex; gap: 8px; }
-        .btn-sm { padding: 6px 12px; border-radius: 6px; font-size: 11px; border: none; cursor: pointer; font-weight: 600; transition: 0.2s; }
-        .btn-success { background: var(--success); color: white; }
-        .btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid var(--danger); }
-        .btn-periodo { background: #334155; color: white; }
-        .btn-periodo.active { background: var(--primary); color: black; }
+        .brand-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 6px 14px;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 40px;
+            animation: fadeSlideIn 0.6s ease both;
+        }
+        .brand-tag-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--accent);
+            animation: pulse 2s ease infinite;
+        }
+        @keyframes pulse {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.4; transform: scale(0.7); }
+        }
 
+        .hero-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(42px, 5vw, 64px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            margin-bottom: 24px;
+            animation: fadeSlideIn 0.7s ease 0.1s both;
+        }
+        .hero-title span {
+            display: block;
+            background: linear-gradient(135deg, var(--accent), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--muted);
+            max-width: 400px;
+            margin-bottom: 56px;
+            animation: fadeSlideIn 0.7s ease 0.2s both;
+        }
+
+        .stats-row {
+            display: flex; gap: 40px;
+            animation: fadeSlideIn 0.7s ease 0.3s both;
+        }
+        .stat-item { display: flex; flex-direction: column; gap: 4px; }
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 28px; font-weight: 800;
+            color: var(--text);
+        }
+        .stat-label { font-size: 12px; color: var(--muted); letter-spacing: 0.05em; }
+
+        /* Decorative cross */
+        .deco-cross {
+            position: absolute; bottom: 60px; left: 80px;
+            width: 48px; height: 48px;
+            opacity: 0.15;
+        }
+        .deco-cross::before, .deco-cross::after {
+            content: ''; position: absolute;
+            background: var(--accent); border-radius: 2px;
+        }
+        .deco-cross::before { width: 100%; height: 8px; top: 50%; transform: translateY(-50%); }
+        .deco-cross::after  { width: 8px; height: 100%; left: 50%; transform: translateX(-50%); }
+
+        /* ── Right Panel (Login Form) ── */
+        .right-panel {
+            display: flex; align-items: center; justify-content: center;
+            padding: 60px;
+        }
+
+        .login-card {
+            width: 100%; max-width: 420px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 48px 44px;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            box-shadow:
+                0 0 0 1px rgba(0,229,255,0.05),
+                0 30px 80px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.06);
+            animation: cardIn 0.8s cubic-bezier(0.22,1,0.36,1) 0.15s both;
+        }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header-text {
+            margin-bottom: 36px;
+        }
+        .card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 24px; font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .card-sub { font-size: 13px; color: var(--muted); }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .input-wrap {
+            position: relative;
+        }
+        .input-icon {
+            position: absolute; left: 16px; top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px; opacity: 0.4;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .form-input {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px 14px 44px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        .form-input::placeholder { color: rgba(232,237,245,0.2); }
+        .form-input:focus {
+            border-color: rgba(0,229,255,0.4);
+            background: rgba(0,229,255,0.04);
+            box-shadow: 0 0 0 4px rgba(0,229,255,0.08);
+        }
+        .form-input:focus + .input-icon,
+        .input-wrap:focus-within .input-icon { opacity: 0.8; }
+
+        .eye-toggle {
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            color: var(--muted); cursor: pointer;
+            font-size: 16px; padding: 4px;
+            transition: color 0.2s;
+        }
+        .eye-toggle:hover { color: var(--text); }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 15px;
+            background: linear-gradient(135deg, #00c8e8, #00e5a0);
+            border: none; border-radius: 12px;
+            color: #050a14;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px; font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            position: relative; overflow: hidden;
+            transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+            box-shadow: 0 4px 24px rgba(0,229,255,0.3);
+        }
+        .submit-btn::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, #00e5ff, #00ffb3);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(0,229,255,0.45); }
+        .submit-btn:hover::before { opacity: 1; }
+        .submit-btn:active { transform: translateY(0); }
+        .submit-btn span { position: relative; z-index: 1; }
+        .submit-btn.loading { opacity: 0.7; pointer-events: none; }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block; width: 14px; height: 14px;
+            border: 2px solid rgba(5,10,20,0.3);
+            border-top-color: #050a14;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle; margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error-msg {
+            background: rgba(255,77,109,0.1);
+            border: 1px solid rgba(255,77,109,0.25);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--error);
+            margin-top: 16px;
+            display: none;
+            animation: shakeIn 0.4s ease;
+        }
+        @keyframes shakeIn {
+            0%,100% { transform: translateX(0); }
+            20%,60%  { transform: translateX(-6px); }
+            40%,80%  { transform: translateX(6px); }
+        }
+
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 28px 0;
+            color: var(--muted); font-size: 12px;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1;
+            height: 1px; background: var(--border);
+        }
+
+        .footer-note {
+            text-align: center; margin-top: 28px;
+            font-size: 11px; color: var(--muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page { grid-template-columns: 1fr; }
+            .left-panel { display: none; }
+            .right-panel { padding: 24px; }
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <header>
-        <h1>💈 Barbería<span>TOMINAGA</span></h1>
-        <div id="reloj" style="color: var(--text-muted); font-weight: 600;"></div>
-    </header>
+<!-- Background layers -->
+<div class="bg-canvas"></div>
+<div class="bg-grid"></div>
+<div class="particles" id="particles"></div>
 
-    <div class="grid">
-        <div class="card">
-            <h2>💰 Balance del Día</h2>
-            <div class="stats-container">
-                <span id="caja-total" class="money">$0.00</span>
-                <span class="stats-label">Ingresos Totales Hoy</span>
+<div class="page">
+    <!-- ── Left Hero Panel ── -->
+    <div class="left-panel">
+        <div class="brand-tag">
+            <span class="brand-tag-dot"></span>
+            Sistema activo · v4.2.1
+        </div>
+
+        <h1 class="hero-title">
+            Gestión Médica<br>
+            <span>Inteligente.</span>
+        </h1>
+
+        <p class="hero-sub">
+            Plataforma centralizada para la administración de citas, 
+            pacientes y especialistas. Diseñada para la eficiencia clínica.
+        </p>
+
+        <div class="stats-row">
+            <div class="stat-item">
+                <span class="stat-num">12k+</span>
+                <span class="stat-label">Pacientes</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num">98.4%</span>
+                <span class="stat-label">Uptime</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num">340</span>
+                <span class="stat-label">Doctores</span>
             </div>
         </div>
 
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h2>📊 Rendimiento</h2>
-                <div class="action-btns">
-                    <button class="btn-sm btn-periodo active" onclick="cambiarPeriodo('dia', this)">D</button>
-                    <button class="btn-sm btn-periodo" onclick="cambiarPeriodo('semana', this)">S</button>
-                    <button class="btn-sm btn-periodo" onclick="cambiarPeriodo('mes', this)">M</button>
-                </div>
-            </div>
-            <div class="chart-container">
-                <canvas id="graficaIngresos"></canvas>
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>👤 Nuevo Cliente</h2>
-            <form id="form-cliente">
-                <input type="text" id="c-nom" placeholder="Nombre completo" required>
-                <input type="text" id="c-tel" placeholder="Teléfono" required>
-                <button type="submit" class="btn btn-reg">REGISTRAR</button>
-            </form>
-        </div>
-
-        <div class="card">
-            <h2>📅 Agendar Cita</h2>
-            <form id="form-cita">
-                <input list="lista-busqueda" id="search-cli" placeholder="Buscar cliente..." oninput="vincularID(this.value)" required>
-                <datalist id="lista-busqueda"></datalist>
-                <input type="hidden" id="id-oculto">
-                
-                <div style="display: flex; gap: 10px;">
-                    <input type="number" step="0.01" id="precio" placeholder="Precio ($)" required>
-                    <input type="datetime-local" id="fecha" required>
-                </div>
-                <button type="submit" class="btn btn-cita">CONFIRMAR TURNO</button>
-            </form>
-        </div>
+        <div class="deco-cross"></div>
     </div>
 
-    <div class="card" style="margin-top: 30px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2>📝 Listado de Citas</h2>
-            <input type="text" id="filtro-tabla" placeholder="🔍 Buscar por nombre..." 
-                   style="width: 250px; margin: 0;" onkeyup="filtrarCitas()">
-        </div>
-        <div class="table-container">
-            <table id="tabla-citas">
-                <thead>
-                    <tr>
-                        <th>Cliente</th>
-                        <th>Monto</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
+    <!-- ── Right Login Panel ── -->
+    <div class="right-panel">
+        <div class="login-card">
+            <div class="card-header-text">
+                <div class="card-title">⚕️ Bienvenido</div>
+                <div class="card-sub">Ingresa tus credenciales para continuar</div>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Usuario</label>
+                    <div class="input-wrap">
+                        <input type="text" id="login" class="form-input" placeholder="usuario@clinica.com" autocomplete="username" required>
+                        <span class="input-icon">👤</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Contraseña</label>
+                    <div class="input-wrap">
+                        <input type="password" id="clave" class="form-input" placeholder="••••••••" autocomplete="current-password" required>
+                        <span class="input-icon">🔒</span>
+                        <button type="button" class="eye-toggle" id="eyeBtn" onclick="togglePass()">👁️</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span id="btnText">Iniciar Sesión</span>
+                </button>
+            </form>
+
+            <div class="error-msg" id="errorMsg"></div>
+
+            <div class="footer-note">
+                Sistema seguro · Cifrado AES-256 · © MedCore 2025
+            </div>
         </div>
     </div>
 </div>
 
 <script>
-    const API = "barberia-backend-production-823c.up.railway.app";
-    let miGrafica = null;
-    let misClientes = [];
-    let datosCitasGlobal = [];
-    let periodoActual = 'dia';
-
-    // Inicialización
-    setInterval(() => {
-        const reloj = document.getElementById('reloj');
-        if(reloj) reloj.innerText = new Date().toLocaleTimeString();
-    }, 1000);
-
-    function resetFechaInput() {
-        const ahora = new Date();
-        ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
-        document.getElementById('fecha').value = ahora.toISOString().slice(0, 16);
+    // Generate floating particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 25; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.cssText = `
+            left: ${Math.random() * 100}%;
+            top: ${100 + Math.random() * 20}%;
+            --dur: ${6 + Math.random() * 10}s;
+            --delay: ${Math.random() * 10}s;
+            width: ${1 + Math.random() * 2}px;
+            height: ${1 + Math.random() * 2}px;
+            opacity: 0;
+            background: ${Math.random() > 0.6 ? '#00e5ff' : '#00e5a0'};
+        `;
+        container.appendChild(p);
     }
 
-    // Lógica de Datos
-    function cargarTodo() {
-        // 1. Clientes
-        fetch(`${API}/clientes`).then(r => r.json()).then(data => {
-            misClientes = data;
-            document.getElementById('lista-busqueda').innerHTML = data.map(c => `<option value="${c.nombre}">`).join('');
-        });
-
-        // 2. Reporte Caja
-        fetch(`${API}/citas/caja/reporte`).then(r => r.json()).then(data => {
-            const total = data.totalCaja || 0;
-            document.getElementById('caja-total').innerText = `$${total.toFixed(2)}`;
-        });
-
-        // 3. Citas y Gráfica
-        fetch(`${API}/citas`).then(r => r.json()).then(data => {
-            datosCitasGlobal = data;
-            
-            // Llenar Tabla
-            const tbody = document.getElementById('tabla-citas').querySelector('tbody');
-            tbody.innerHTML = data.slice().reverse().map(c => `
-                <tr>
-                    <td style="font-weight: 600;">${c.cliente ? c.cliente.nombre : 'Invitado'}</td>
-                    <td style="color: var(--success); font-weight: 700;">$${(c.precio || 0).toFixed(2)}</td>
-                    <td><span class="badge ${c.estado==='COMPLETADA'?'badge-ok':''}">${c.estado}</span></td>
-                    <td class="action-btns">
-                        ${c.estado==='PENDIENTE' 
-                            ? `<button class="btn-sm btn-success" onclick="completar(${c.id})">Cobrar</button>` 
-                            : '<span>✅</span>'}
-                        <button class="btn-sm btn-danger" onclick="eliminar(${c.id})">Borrar</button>
-                    </td>
-                </tr>
-            `).join('');
-
-            actualizarGrafica(data);
-        });
+    function togglePass() {
+        const inp = document.getElementById('clave');
+        const btn = document.getElementById('eyeBtn');
+        if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+        else { inp.type = 'password'; btn.textContent = '👁️'; }
     }
 
-    // Lógica Gráfica
-    function cambiarPeriodo(p, btn) {
-        periodoActual = p;
-        document.querySelectorAll('.btn-periodo').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        actualizarGrafica(datosCitasGlobal);
-    }
-
-    function actualizarGrafica(citas) {
-        const ctx = document.getElementById('graficaIngresos').getContext('2d');
-        const completadas = citas.filter(c => c.estado === 'COMPLETADA');
-        
-        let agrupa = {};
-        completadas.forEach(c => {
-            const fecha = new Date(c.fechaHora);
-            let clave = "";
-
-            if (periodoActual === 'dia') clave = fecha.toLocaleDateString();
-            else if (periodoActual === 'semana') {
-                const start = new Date(fecha.getFullYear(), 0, 1);
-                const week = Math.ceil((((fecha - start) / 86400000) + start.getDay() + 1) / 7);
-                clave = `Sem. ${week}`;
-            }
-            else if (periodoActual === 'mes') clave = fecha.toLocaleString('es-ES', { month: 'short' });
-
-            agrupa[clave] = (agrupa[clave] || 0) + c.precio;
-        });
-
-        const etiquetas = Object.keys(agrupa).slice(-7);
-        const montos = etiquetas.map(k => agrupa[k]);
-
-        if (miGrafica) miGrafica.destroy();
-
-        miGrafica = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: etiquetas,
-                datasets: [{
-                    data: montos,
-                    borderColor: '#fbbf24',
-                    backgroundColor: 'rgba(251, 191, 36, 0.1)',
-                    fill: true,
-                    tension: 0.4,
-                    borderWidth: 2,
-                    pointRadius: 4,
-                    pointBackgroundColor: '#fbbf24'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true, grid: { color: '#334155' }, ticks: { color: '#94a3b8', font: {size: 10}} },
-                    x: { grid: { display: false }, ticks: { color: '#94a3b8', font: {size: 10}} }
-                },
-                plugins: { legend: { display: false } }
-            }
-        });
-    }
-
-    // Eventos
-    function vincularID(val) {
-        const c = misClientes.find(x => x.nombre === val);
-        document.getElementById('id-oculto').value = c ? c.id : "";
-    }
-
-    document.getElementById('form-cita').onsubmit = (e) => {
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const idCliente = document.getElementById('id-oculto').value;
-        if(!idCliente) return alert("⚠️ Selecciona un cliente de la lista.");
+        const btn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const errEl = document.getElementById('errorMsg');
 
-        const body = {
-            fechaHora: document.getElementById('fecha').value + ":00",
-            precio: parseFloat(document.getElementById('precio').value),
-            cliente: { id: parseInt(idCliente) },
-            servicio: 1
-        };
+        const userValue = document.getElementById('login').value.trim();
+        const passValue = document.getElementById('clave').value.trim();
 
-        fetch(`${API}/citas`, { 
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' }, 
-            body: JSON.stringify(body) 
-        }).then(() => { e.target.reset(); resetFechaInput(); cargarTodo(); });
-    };
+        // Loading state
+        btn.classList.add('loading');
+        btnText.innerHTML = '<span class="spinner"></span>Verificando...';
+        errEl.style.display = 'none';
 
-    document.getElementById('form-cliente').onsubmit = (e) => {
-        e.preventDefault();
-        const body = { nombre: document.getElementById('c-nom').value, telefono: document.getElementById('c-tel').value };
-        fetch(`${API}/clientes`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) })
-        .then(() => { e.target.reset(); cargarTodo(); alert("Cliente guardado"); });
-    };
+        try {
+            const response = await fetch('http://localhost:8080/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: userValue, password: passValue })
+            });
 
-    function completar(id) {
-        fetch(`${API}/citas/${id}/completar`, { method:'PUT' }).then(() => cargarTodo());
-    }
+            if (response.ok) {
+                const data = await response.json();
+                localStorage.setItem('jwt_token', data.token);
+                btnText.innerHTML = '✓ Acceso concedido';
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
+            } else {
+                btn.classList.remove('loading');
+                btnText.innerHTML = 'Iniciar Sesión';
+                errEl.style.display = 'block';
+                errEl.style.animation = 'none'; errEl.offsetHeight;
+                errEl.style.animation = 'shakeIn 0.4s ease';
 
-    function eliminar(id) {
-        if(confirm("¿Eliminar registro?")) {
-            fetch(`${API}/citas/${id}`, { method:'DELETE' }).then(() => cargarTodo());
+                if (response.status === 401) errEl.textContent = '⚠️ Usuario o contraseña incorrectos.';
+                else if (response.status === 400) errEl.textContent = '⚠️ Datos inválidos. Revisa el formato.';
+                else errEl.textContent = `⚠️ Error del servidor: ${response.status}`;
+            }
+        } catch (error) {
+            btn.classList.remove('loading');
+            btnText.innerHTML = 'Iniciar Sesión';
+            errEl.style.display = 'block';
+            errEl.textContent = '🔌 No se puede conectar al servidor. Verifica que Spring Boot esté activo.';
         }
-    }
-
-    function filtrarCitas() {
-        const texto = document.getElementById('filtro-tabla').value.toLowerCase();
-        const filas = document.getElementById('tabla-citas').querySelector('tbody').rows;
-        Array.from(filas).forEach(f => {
-            f.style.display = f.cells[0].innerText.toLowerCase().includes(texto) ? "" : "none";
-        });
-    }
-
-    resetFechaInput();
-    cargarTodo();
+    });
 </script>
 </body>
 </html>

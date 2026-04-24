@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tominaga Medicina — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:       #060b16;
+            --bg2:      #0b1220;
+            --surface:  rgba(255,255,255,0.04);
+            --surface2: rgba(255,255,255,0.07);
+            --border:   rgba(255,255,255,0.07);
+            --border2:  rgba(255,255,255,0.12);
+            --accent:   #00e5ff;
+            --accent2:  #7b5ea7;
+            --success:  #00e5a0;
+            --warning:  #ffc947;
+            --danger:   #ff4d6d;
+            --info:     #38bdf8;
+            --text:     #e0e8f5;
+            --muted:    rgba(224,232,245,0.4);
+            --sidebar-w: 260px;
+        }
+
+        html, body {
+            height: 100%; min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+        }
+
+        /* ── Background ── */
+        .bg-glow {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 60% 40% at 5% 0%,   rgba(0,229,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 50% at 95% 100%, rgba(123,94,167,0.1) 0%, transparent 60%);
+        }
+
+        /* ── App Shell ── */
+        .app { display: flex; height: 100vh; position: relative; z-index: 1; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--bg2);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .sidebar::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.4;
+        }
+
+        .sidebar-brand {
+            padding: 28px 24px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .brand-logo {
+            display: flex; align-items: center; gap: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: 20px; font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .brand-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--accent), var(--success));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 4px 16px rgba(0,229,255,0.3);
+        }
+        .brand-sub {
+            font-size: 10px; font-weight: 400;
+            color: var(--muted); margin-top: 2px;
+            letter-spacing: 0.08em; text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            padding: 20px 14px;
+            flex: 1;
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .nav-section-label {
+            font-size: 10px; font-weight: 600;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: var(--muted); padding: 12px 10px 6px;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 14px; font-weight: 500;
+            transition: all 0.2s;
+            position: relative;
+            border: 1px solid transparent;
+            user-select: none;
+        }
+        .nav-item:hover {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .nav-item.active {
+            background: rgba(0,229,255,0.08);
+            color: var(--accent);
+            border-color: rgba(0,229,255,0.2);
+        }
+        .nav-item.active .nav-dot {
+            opacity: 1;
+        }
+        .nav-dot {
+            position: absolute; right: 14px;
+            width: 5px; height: 5px; border-radius: 50%;
+            background: var(--accent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .nav-icon { font-size: 17px; width: 20px; text-align: center; }
+
+        .sidebar-footer {
+            padding: 16px 14px;
+            border-top: 1px solid var(--border);
+        }
+        .user-card {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px;
+            background: var(--surface);
+            border-radius: 10px; border: 1px solid var(--border);
+        }
+        .user-avatar {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent2), var(--accent));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; flex-shrink: 0;
+        }
+        .user-info { flex: 1; min-width: 0; }
+        .user-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-role { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+        .logout-btn {
+            background: none; border: none; color: var(--muted);
+            cursor: pointer; font-size: 16px; padding: 4px;
+            border-radius: 6px; transition: all 0.2s;
+        }
+        .logout-btn:hover { color: var(--danger); background: rgba(255,77,109,0.1); }
+
+        /* ── Main Content ── */
+        .main {
+            flex: 1; overflow-y: auto;
+            display: flex; flex-direction: column;
+            min-width: 0;
+        }
+
+        /* Scrollbar */
+        .main::-webkit-scrollbar { width: 6px; }
+        .main::-webkit-scrollbar-track { background: transparent; }
+        .main::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+        /* ── Top Bar ── */
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(6,11,22,0.8);
+            backdrop-filter: blur(20px);
+            position: sticky; top: 0; z-index: 10;
+        }
+        .topbar-left { display: flex; flex-direction: column; gap: 2px; }
+        .topbar-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px; font-weight: 700;
+        }
+        .topbar-path { font-size: 12px; color: var(--muted); }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+        .status-badge {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(0,229,160,0.08);
+            border: 1px solid rgba(0,229,160,0.2);
+            border-radius: 100px; padding: 5px 12px;
+            font-size: 12px; color: var(--success);
+        }
+        .status-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--success);
+            animation: blink 2s ease infinite;
+        }
+        @keyframes blink {
+            0%,100% { opacity: 1; }
+            50%      { opacity: 0.3; }
+        }
+
+        /* ── Sections ── */
+        .section { display: none; padding: 32px; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Stats Cards ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px 20px 18px;
+            position: relative; overflow: hidden;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .stat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+        .stat-card::after {
+            content: '';
+            position: absolute; bottom: -16px; right: -16px;
+            width: 72px; height: 72px; border-radius: 50%;
+            background: var(--card-color, var(--accent));
+            opacity: 0.08;
+        }
+        .stat-card-top {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .stat-icon {
+            font-size: 20px;
+            width: 38px; height: 38px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 36px; font-weight: 800;
+            line-height: 1;
+            color: var(--card-color, var(--text));
+            margin-bottom: 4px;
+            letter-spacing: -0.02em;
+        }
+        .stat-name { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+        /* ── Section Header ── */
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .section-header h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px; font-weight: 700;
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 18px; border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px; font-weight: 500;
+            cursor: pointer; border: none; outline: none;
+            transition: all 0.15s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #00c8e8, #00e5a0);
+            color: #060b16; font-weight: 700;
+            box-shadow: 0 4px 16px rgba(0,229,255,0.25);
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,229,255,0.4); }
+        .btn-ghost {
+            background: var(--surface); color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover { background: var(--surface2); border-color: var(--border2); }
+
+        /* ── Table Card ── */
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .table-card table {
+            width: 100%; border-collapse: collapse;
+        }
+        .table-card thead {
+            background: rgba(255,255,255,0.03);
+        }
+        .table-card th {
+            padding: 13px 20px;
+            font-size: 11px; font-weight: 600;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--muted);
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .table-card td {
+            padding: 14px 20px;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+            font-size: 13.5px;
+        }
+        .table-card tbody tr:last-child td { border-bottom: none; }
+        .table-card tbody tr {
+            transition: background 0.15s;
+        }
+        .table-card tbody tr:hover {
+            background: rgba(255,255,255,0.03);
+        }
+
+        /* Row ID badge */
+        .id-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px;
+            background: var(--surface2);
+            border-radius: 7px;
+            font-size: 11px; font-weight: 600;
+            color: var(--muted);
+        }
+
+        /* Status badges */
+        .badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 4px 10px; border-radius: 100px;
+            font-size: 11px; font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+        .badge-blue   { background: rgba(0,229,255,0.1);  color: var(--accent);   border: 1px solid rgba(0,229,255,0.2); }
+        .badge-green  { background: rgba(0,229,160,0.1);  color: var(--success);  border: 1px solid rgba(0,229,160,0.2); }
+        .badge-red    { background: rgba(255,77,109,0.1); color: var(--danger);   border: 1px solid rgba(255,77,109,0.2); }
+        .badge-yellow { background: rgba(255,201,71,0.1); color: var(--warning);  border: 1px solid rgba(255,201,71,0.2); }
+        .badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+        /* Action buttons */
+        .action-btn {
+            width: 30px; height: 30px; border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid var(--border); background: var(--surface);
+            cursor: pointer; font-size: 14px;
+            transition: all 0.15s;
+        }
+        .action-btn:hover { background: rgba(255,77,109,0.12); border-color: rgba(255,77,109,0.3); }
+        .action-btn-view:hover { background: rgba(56,189,248,0.12) !important; border-color: rgba(56,189,248,0.3) !important; }
+
+        /* Receta viewer */
+        .receta-viewer { display: flex; flex-direction: column; gap: 16px; }
+        .receta-field {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+        .receta-field-label {
+            font-size: 10px; font-weight: 600;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            color: var(--info); margin-bottom: 8px;
+        }
+        .receta-field-value {
+            font-size: 14px; line-height: 1.7; color: var(--text);
+            white-space: pre-wrap;
+        }
+        .receta-meta {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 16px;
+            background: rgba(56,189,248,0.05);
+            border: 1px solid rgba(56,189,248,0.15);
+            border-radius: 10px;
+            font-size: 12px; color: var(--muted);
+        }
+        .receta-meta-icon { font-size: 18px; }
+        .receta-loading {
+            text-align: center; padding: 40px 0;
+            color: var(--muted); font-size: 14px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--muted);
+        }
+        .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+        .empty-text { font-size: 14px; }
+
+        /* Loading skeleton */
+        .skeleton-row td {
+            padding: 14px 20px;
+        }
+        .skeleton-bar {
+            height: 12px; border-radius: 6px;
+            background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer { to { background-position: -200% 0; } }
+
+        /* ── Modal ── */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+        .modal-box {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            width: 460px; max-width: 95vw;
+            padding: 32px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.22,1,0.36,1);
+        }
+        .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .modal-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+        .modal-close {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: var(--surface); border: 1px solid var(--border);
+            cursor: pointer; color: var(--muted); font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.15s;
+        }
+        .modal-close:hover { background: var(--surface2); color: var(--text); }
+
+        /* Form in modal */
+        .form-group { margin-bottom: 18px; }
+        .form-label {
+            display: block; font-size: 12px; font-weight: 500;
+            color: var(--muted); letter-spacing: 0.06em;
+            text-transform: uppercase; margin-bottom: 7px;
+        }
+        .form-control {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control::placeholder { color: rgba(224,232,245,0.2); }
+        .form-control:focus {
+            border-color: rgba(0,229,255,0.35);
+            box-shadow: 0 0 0 4px rgba(0,229,255,0.07);
+            background: rgba(0,229,255,0.03);
+        }
+        select.form-control option { background: #0b1220; }
+        textarea.form-control { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+        .badge-info { background: rgba(56,189,248,0.1); color: var(--info); border: 1px solid rgba(56,189,248,0.2); }
+        .badge-purple { background: rgba(123,94,167,0.15); color: #b48fff; border: 1px solid rgba(123,94,167,0.3); }
+
+        .btn-info {
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            color: #060b16; font-weight: 700;
+            box-shadow: 0 4px 16px rgba(56,189,248,0.25);
+        }
+        .btn-info:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(56,189,248,0.4); }
+
+        .toast {
+            position: fixed; bottom: 28px; right: 28px; z-index: 200;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-left: 3px solid var(--success);
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 14px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            transform: translateY(20px); opacity: 0;
+            transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+            pointer-events: none;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.error { border-left-color: var(--danger); }
+    </style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="app">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">
+                <div class="brand-icon">⚕️</div>
+                <div>
+                    <div>Tominaga Med</div>
+                    <div class="brand-sub">Gestión Clínica</div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Principal</div>
+            <div class="nav-item active" id="nav-citas" onclick="verSeccion('citas', this)">
+                <span class="nav-icon">📅</span>
+                <span>Agenda de Citas</span>
+                <span class="nav-dot"></span>
+            </div>
+            <div class="nav-item" id="nav-pacientes" onclick="verSeccion('pacientes', this)">
+                <span class="nav-icon">👤</span>
+                <span>Pacientes</span>
+                <span class="nav-dot"></span>
+            </div>
+            <div class="nav-item" id="nav-doctores" onclick="verSeccion('doctores', this)">
+                <span class="nav-icon">👨‍⚕️</span>
+                <span>Especialistas</span>
+                <span class="nav-dot"></span>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-card">
+                <div class="user-avatar">👤</div>
+                <div class="user-info">
+                    <div class="user-name">Administrador</div>
+                    <div class="user-role">Admin · Acceso total</div>
+                </div>
+                <button class="logout-btn" title="Cerrar sesión" onclick="logout()">⏻</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <main class="main">
+
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-title" id="topbarTitle">Agenda de Citas</div>
+                <div class="topbar-path" id="topbarPath">Dashboard / Citas</div>
+            </div>
+            <div class="topbar-right">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    Sistema activo
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── Section: CITAS ─── -->
+        <div id="section-citas" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card" style="--card-color: var(--accent)">
+                    <div class="stat-card-top"><div class="stat-icon">📅</div></div>
+                    <div class="stat-value" id="statTotalCitas">—</div>
+                    <div class="stat-name">Total de citas</div>
+                </div>
+                <div class="stat-card" style="--card-color: var(--success)">
+                    <div class="stat-card-top"><div class="stat-icon">✅</div></div>
+                    <div class="stat-value" id="statCitasProg">—</div>
+                    <div class="stat-name">Programadas</div>
+                </div>
+                <div class="stat-card" style="--card-color: var(--info)">
+                    <div class="stat-card-top"><div class="stat-icon">💊</div></div>
+                    <div class="stat-value" id="statCitasComp">—</div>
+                    <div class="stat-name">Completadas</div>
+                </div>
+                <div class="stat-card" style="--card-color: var(--danger)">
+                    <div class="stat-card-top"><div class="stat-icon">❌</div></div>
+                    <div class="stat-value" id="statCitasCan">—</div>
+                    <div class="stat-name">Canceladas</div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>Todas las Citas</h2>
+                <button class="btn btn-primary" onclick="openModal('cita')">＋ Nueva Cita</button>
+            </div>
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Paciente</th>
+                            <th>Doctor</th>
+                            <th>Fecha &amp; Hora</th>
+                            <th>Precio</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaCitasBody">
+                        <tr class="skeleton-row"><td><div class="skeleton-bar" style="width:28px"></div></td><td><div class="skeleton-bar" style="width:140px"></div></td><td><div class="skeleton-bar" style="width:120px"></div></td><td><div class="skeleton-bar" style="width:130px"></div></td><td><div class="skeleton-bar" style="width:60px"></div></td><td><div class="skeleton-bar" style="width:90px"></div></td><td></td></tr>
+                        <tr class="skeleton-row"><td><div class="skeleton-bar" style="width:28px"></div></td><td><div class="skeleton-bar" style="width:110px"></div></td><td><div class="skeleton-bar" style="width:130px"></div></td><td><div class="skeleton-bar" style="width:130px"></div></td><td><div class="skeleton-bar" style="width:60px"></div></td><td><div class="skeleton-bar" style="width:90px"></div></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ─── Section: PACIENTES ─── -->
+        <div id="section-pacientes" class="section">
+            <div class="stats-grid">
+                <div class="stat-card" style="--card-color: var(--accent2)">
+                    <div class="stat-card-top"><div class="stat-icon">👥</div></div>
+                    <div class="stat-value" id="statTotalPac">—</div>
+                    <div class="stat-name">Pacientes registrados</div>
+                </div>
+            </div>
+            <div class="section-header">
+                <h2>Listado de Pacientes</h2>
+                <button class="btn btn-primary" onclick="openModal('paciente')">＋ Nuevo Paciente</button>
+            </div>
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Nombre Completo</th><th>DNI</th><th>Teléfono</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody id="tablaPacientesBody">
+                        <tr class="skeleton-row"><td colspan="5"><div class="skeleton-bar" style="width:100%;height:14px"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ─── Section: DOCTORES ─── -->
+        <div id="section-doctores" class="section">
+            <div class="stats-grid">
+                <div class="stat-card" style="--card-color: var(--warning)">
+                    <div class="stat-card-top"><div class="stat-icon">🩺</div></div>
+                    <div class="stat-value" id="statTotalDoc">—</div>
+                    <div class="stat-name">Especialistas activos</div>
+                </div>
+            </div>
+            <div class="section-header">
+                <h2>Nuestros Especialistas</h2>
+                <button class="btn btn-primary" onclick="openModal('doctor')">＋ Nuevo Doctor</button>
+            </div>
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Nombre</th><th>Especialidad</th><th>Licencia</th><th>Acciones</th></tr>
+                    </thead>
+                    <tbody id="tablaDoctoresBody">
+                        <tr class="skeleton-row"><td colspan="5"><div class="skeleton-bar" style="width:100%;height:14px"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ── Modal: Nueva Cita ── -->
+<div class="modal-overlay" id="modal-cita">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title">📅 Agendar Nueva Cita</div>
+            <button class="modal-close" onclick="closeModal('cita')">✕</button>
+        </div>
+        <form id="formCita">
+            <div class="form-group">
+                <label class="form-label">Paciente</label>
+                <select id="selectPaciente" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Doctor</label>
+                <select id="selectDoctor" class="form-control" required></select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div class="form-group">
+                    <label class="form-label">Fecha y Hora</label>
+                    <input type="datetime-local" id="fechaHoraInput" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Precio ($)</label>
+                    <input type="number" step="0.01" id="precioInput" class="form-control" value="0.00">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Estado</label>
+                <select id="estadoInput" class="form-control">
+                    <option value="PROGRAMADA">PROGRAMADA</option>
+                    <option value="CANCELADA">CANCELADA</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px">Confirmar Cita</button>
+        </form>
+    </div>
+</div>
+
+<!-- ── Modal: Nuevo Paciente ── -->
+<div class="modal-overlay" id="modal-paciente">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title">👤 Registrar Paciente</div>
+            <button class="modal-close" onclick="closeModal('paciente')">✕</button>
+        </div>
+        <form id="formPaciente">
+            <div class="form-group">
+                <label class="form-label">Nombre Completo</label>
+                <input type="text" id="pNombre" class="form-control" placeholder="Ej: Juan García Pérez" required>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div class="form-group">
+                    <label class="form-label">DNI</label>
+                    <input type="text" id="pDni" class="form-control" placeholder="00000000" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Teléfono</label>
+                    <input type="text" id="pTel" class="form-control" placeholder="+52 000 000 0000">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px">Guardar Paciente</button>
+        </form>
+    </div>
+</div>
+
+<!-- ── Modal: Nuevo Doctor ── -->
+<div class="modal-overlay" id="modal-doctor">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title">👨‍⚕️ Registrar Especialista</div>
+            <button class="modal-close" onclick="closeModal('doctor')">✕</button>
+        </div>
+        <form id="formDoctor">
+            <div class="form-group">
+                <label class="form-label">Nombre Completo</label>
+                <input type="text" id="dNombre" class="form-control" placeholder="Dr. Nombre Apellido" required>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div class="form-group">
+                    <label class="form-label">Especialidad</label>
+                    <input type="text" id="dEspecialidad" class="form-control" placeholder="Cardiología" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Licencia</label>
+                    <input type="text" id="dLicencia" class="form-control" placeholder="LIC-00000">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px">Guardar Doctor</button>
+        </form>
+    </div>
+</div>
+
+<!-- ── Modal: Generar Receta ── -->
+<div class="modal-overlay" id="modal-receta">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title">💊 Generar Receta Médica</div>
+            <button class="modal-close" onclick="closeModal('receta')">✕</button>
+        </div>
+        <form id="formReceta">
+            <input type="hidden" id="recetaCitaId">
+            <div class="form-group">
+                <label class="form-label">Diagnóstico</label>
+                <textarea id="rDiagnostico" class="form-control" rows="3" placeholder="Describa el diagnóstico del paciente..." required></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Indicaciones / Medicamentos</label>
+                <textarea id="rIndicaciones" class="form-control" rows="4" placeholder="Medicamentos, dosis, horarios, observaciones..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-info" style="width:100%;justify-content:center;padding:13px">
+                ✅ Finalizar Consulta y Guardar Receta
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ── Modal: Ver Receta ── -->
+<div class="modal-overlay" id="modal-ver-receta">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title">👁️ Receta Médica</div>
+            <button class="modal-close" onclick="closeModal('ver-receta')">✕</button>
+        </div>
+        <div id="verRecetaBody">
+            <div class="receta-loading">⏳ Cargando receta...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+    const API_BASE = "http://localhost:8080/api/v1";
+    const token = localStorage.getItem('jwt_token');
+    if (!token) window.location.href = 'index.html';
+
+    const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+    function logout() { localStorage.removeItem('jwt_token'); window.location.href = 'index.html'; }
+
+    // Toast
+    function showToast(msg, type = 'success') {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast ' + (type === 'error' ? 'error' : '');
+        t.style.borderLeftColor = type === 'error' ? 'var(--danger)' : 'var(--success)';
+        setTimeout(() => t.classList.add('show'), 10);
+        setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // Modal helpers
+    function openModal(name) {
+        document.getElementById('modal-' + name).classList.add('open');
+    }
+    function closeModal(name) {
+        document.getElementById('modal-' + name).classList.remove('open');
+    }
+    // Close on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(o => {
+        o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+    });
+
+    // Navigation
+    const sectionMeta = {
+        citas:     { title: 'Agenda de Citas',    path: 'Dashboard / Citas',      load: listarCitas },
+        pacientes: { title: 'Pacientes',           path: 'Dashboard / Pacientes',  load: listarPacientes },
+        doctores:  { title: 'Especialistas',       path: 'Dashboard / Doctores',   load: listarDoctores },
+    };
+    function verSeccion(id, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById('section-' + id).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        btn.classList.add('active');
+        const meta = sectionMeta[id];
+        document.getElementById('topbarTitle').textContent = meta.title;
+        document.getElementById('topbarPath').textContent  = meta.path;
+        meta.load();
+    }
+
+    // ── PACIENTES ──
+    async function listarPacientes() {
+        try {
+            const res = await fetch(`${API_BASE}/pacientes`, { headers });
+            const data = await res.json();
+            document.getElementById('statTotalPac').textContent = data.length;
+            const tbody = document.getElementById('tablaPacientesBody');
+            if (!data.length) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">No hay pacientes registrados</div></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = data.map(p => `
+                <tr>
+                    <td><span class="id-badge">${p.id}</span></td>
+                    <td><strong>${p.nombre}</strong></td>
+                    <td>${p.dni || '<span style="color:var(--muted)">—</span>'}</td>
+                    <td>${p.telefono || '<span style="color:var(--muted)">—</span>'}</td>
+                    <td><button class="action-btn" onclick="eliminar('pacientes',${p.id})" title="Eliminar">🗑️</button></td>
+                </tr>`).join('');
+            // Fill select
+            const sel = document.getElementById('selectPaciente');
+            if (sel) sel.innerHTML = data.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+        } catch (e) { showToast('Error al cargar pacientes', 'error'); }
+    }
+
+    document.getElementById('formPaciente').addEventListener('submit', async e => {
+        e.preventDefault();
+        const body = JSON.stringify({ nombre: document.getElementById('pNombre').value, dni: document.getElementById('pDni').value, telefono: document.getElementById('pTel').value });
+        const res = await fetch(`${API_BASE}/pacientes`, { method: 'POST', headers, body });
+        if (res.ok) { closeModal('paciente'); e.target.reset(); listarPacientes(); showToast('Paciente registrado ✓'); }
+        else showToast('Error al registrar paciente', 'error');
+    });
+
+    // ── DOCTORES ──
+    async function listarDoctores() {
+        try {
+            const res = await fetch(`${API_BASE}/doctores`, { headers });
+            const data = await res.json();
+            document.getElementById('statTotalDoc').textContent = data.length;
+            const tbody = document.getElementById('tablaDoctoresBody');
+            if (!data.length) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👨‍⚕️</div><div class="empty-text">No hay doctores registrados</div></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = data.map(d => `
+                <tr>
+                    <td><span class="id-badge">${d.id}</span></td>
+                    <td><strong>${d.nombre}</strong></td>
+                    <td><span class="badge badge-yellow">${d.especialidad}</span></td>
+                    <td>${d.numeroLicencia || '<span style="color:var(--muted)">—</span>'}</td>
+                    <td><button class="action-btn" onclick="eliminar('doctores',${d.id})" title="Eliminar">🗑️</button></td>
+                </tr>`).join('');
+            const sel = document.getElementById('selectDoctor');
+            if (sel) sel.innerHTML = data.map(d => `<option value="${d.id}">${d.nombre}</option>`).join('');
+        } catch (e) { showToast('Error al cargar doctores', 'error'); }
+    }
+
+    document.getElementById('formDoctor').addEventListener('submit', async e => {
+        e.preventDefault();
+        const body = JSON.stringify({ nombre: document.getElementById('dNombre').value, especialidad: document.getElementById('dEspecialidad').value, numeroLicencia: document.getElementById('dLicencia').value });
+        const res = await fetch(`${API_BASE}/doctores`, { method: 'POST', headers, body });
+        if (res.ok) { closeModal('doctor'); e.target.reset(); listarDoctores(); showToast('Doctor registrado ✓'); }
+        else showToast('Error al registrar doctor', 'error');
+    });
+
+    // ── CITAS ──
+    async function listarCitas() {
+        try {
+            await Promise.all([listarPacientes(), listarDoctores()]);
+            const res = await fetch(`${API_BASE}/citas`, { headers });
+            const data = await res.json();
+            document.getElementById('statTotalCitas').textContent = data.length;
+            document.getElementById('statCitasProg').textContent  = data.filter(c => c.estado === 'PROGRAMADA').length;
+            document.getElementById('statCitasComp').textContent  = data.filter(c => c.estado === 'COMPLETADA').length;
+            document.getElementById('statCitasCan').textContent   = data.filter(c => c.estado === 'CANCELADA').length;
+
+            const tbody = document.getElementById('tablaCitasBody');
+            if (!data.length) {
+                tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">No hay citas registradas</div></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = data.map(c => {
+                let estadoBadge;
+                if (c.estado === 'PROGRAMADA')
+                    estadoBadge = `<span class="badge badge-green"><span class="badge-dot"></span>PROGRAMADA</span>`;
+                else if (c.estado === 'COMPLETADA')
+                    estadoBadge = `<span class="badge badge-info"><span class="badge-dot"></span>COMPLETADA</span>`;
+                else
+                    estadoBadge = `<span class="badge badge-red"><span class="badge-dot"></span>CANCELADA</span>`;
+
+                const precio = c.precio != null ? `$${parseFloat(c.precio).toFixed(2)}` : '—';
+                let recetaBtn = '';
+                if (c.estado === 'PROGRAMADA')
+                    recetaBtn = `<button class="action-btn" onclick="prepararReceta(${c.id})" title="Generar Receta" style="margin-right:4px">💊</button>`;
+                else if (c.estado === 'COMPLETADA')
+                    recetaBtn = `<button class="action-btn action-btn-view" onclick="verReceta(${c.id})" title="Ver Receta" style="margin-right:4px">👁️</button>`;
+                return `<tr>
+                    <td><span class="id-badge">${c.id}</span></td>
+                    <td><strong>${c.paciente ? c.paciente.nombre : '—'}</strong></td>
+                    <td>${c.doctor ? c.doctor.nombre : '—'}</td>
+                    <td style="color:var(--muted)">${new Date(c.fechaHora).toLocaleString('es-MX', {dateStyle:'medium', timeStyle:'short'})}</td>
+                    <td>${precio}</td>
+                    <td>${estadoBadge}</td>
+                    <td>${recetaBtn}<button class="action-btn" onclick="eliminar('citas',${c.id})" title="Eliminar">🗑️</button></td>
+                </tr>`;
+            }).join('');
+        } catch (e) { showToast('Error al cargar citas', 'error'); }
+    }
+
+    document.getElementById('formCita').addEventListener('submit', async e => {
+        e.preventDefault();
+        const dataCita = {
+            paciente: { id: parseInt(document.getElementById('selectPaciente').value) },
+            doctor:   { id: parseInt(document.getElementById('selectDoctor').value) },
+            fechaHora: document.getElementById('fechaHoraInput').value,
+            estado:    document.getElementById('estadoInput').value,
+            precio:    parseFloat(document.getElementById('precioInput').value) || 0
+        };
+        const res = await fetch(`${API_BASE}/citas`, { method: 'POST', headers, body: JSON.stringify(dataCita) });
+        if (res.ok) { closeModal('cita'); e.target.reset(); listarCitas(); showToast('Cita agendada ✓'); }
+        else { const err = await res.json().catch(() => ({})); showToast('Error: ' + (err.error || 'No se pudo agendar'), 'error'); }
+    });
+
+    // ── RECETA ──
+    function prepararReceta(citaId) {
+        document.getElementById('recetaCitaId').value = citaId;
+        document.getElementById('formReceta').reset();
+        document.getElementById('recetaCitaId').value = citaId; // restore after reset
+        openModal('receta');
+    }
+
+    async function verReceta(citaId) {
+        const body = document.getElementById('verRecetaBody');
+        body.innerHTML = `<div class="receta-loading">⏳ Cargando receta...</div>`;
+        openModal('ver-receta');
+        try {
+            const res = await fetch(`${API_BASE}/recetas/cita/${citaId}`, { headers });
+            if (!res.ok) throw new Error();
+            const r = await res.json();
+            const fecha = r.fechaEmision ? new Date(r.fechaEmision).toLocaleString('es-MX', {dateStyle:'long', timeStyle:'short'}) : '—';
+            body.innerHTML = `
+                <div class="receta-viewer">
+                    <div class="receta-meta">
+                        <span class="receta-meta-icon">📋</span>
+                        <span>Cita #${citaId} &nbsp;·&nbsp; Emitida el ${fecha}</span>
+                    </div>
+                    <div class="receta-field">
+                        <div class="receta-field-label">🔬 Diagnóstico</div>
+                        <div class="receta-field-value">${r.diagnostico || '—'}</div>
+                    </div>
+                    <div class="receta-field">
+                        <div class="receta-field-label">💊 Indicaciones / Medicamentos</div>
+                        <div class="receta-field-value">${r.indicaciones || '—'}</div>
+                    </div>
+                </div>`;
+        } catch (e) {
+            body.innerHTML = `<div class="receta-loading" style="color:var(--danger)">❌ No se pudo cargar la receta.</div>`;
+        }
+    }
+
+    document.getElementById('formReceta').addEventListener('submit', async e => {
+        e.preventDefault();
+        const id = document.getElementById('recetaCitaId').value;
+        const payload = {
+            diagnostico:  document.getElementById('rDiagnostico').value,
+            indicaciones: document.getElementById('rIndicaciones').value
+        };
+        try {
+            const res = await fetch(`${API_BASE}/citas/${id}/completar`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                closeModal('receta');
+                showToast('💊 Receta guardada · Cita completada ✓');
+                listarCitas();
+            } else {
+                showToast('Error al procesar la receta', 'error');
+            }
+        } catch (err) {
+            showToast('Error de conexión con el servidor', 'error');
+        }
+    });
+
+    // ── DELETE ──
+    async function eliminar(ruta, id) {
+        if (!confirm('¿Eliminar este registro?')) return;
+        const res = await fetch(`${API_BASE}/${ruta}/${id}`, { method: 'DELETE', headers });
+        if (res.ok) { showToast('Registro eliminado'); sectionMeta[getCurrentSection()].load(); }
+        else showToast('No se pudo eliminar', 'error');
+    }
+
+    function getCurrentSection() {
+        if (document.getElementById('section-citas').classList.contains('active')) return 'citas';
+        if (document.getElementById('section-pacientes').classList.contains('active')) return 'pacientes';
+        return 'doctores';
+    }
+
+    // Init
+    listarCitas();
+</script>
+</body>
+</html>

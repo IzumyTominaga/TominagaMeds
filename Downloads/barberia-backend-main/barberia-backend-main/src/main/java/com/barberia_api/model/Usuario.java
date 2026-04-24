@@ -1,4 +1,4 @@
-package com.barberia_api.model;
+package com.barberia_api.model; // Luego puedes refactorizar el nombre del paquete si gustas
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -17,10 +17,10 @@ public class Usuario {
     @Column(nullable = false)
     private String password;
 
-    private String rol; // Ejemplo: "ADMIN", "BARBERO"
+    private String rol; // Ejemplo: "ADMIN", "MEDICO", "RECEPCION"
 
-    @Column(name = "barberia_id")
-    private Long barberiaId = 1L;
+    @Column(name = "clinica_id")
+    private Long clinicaId = 1L;
 
     private LocalDateTime creado;
 
@@ -28,23 +28,29 @@ public class Usuario {
         this.creado = LocalDateTime.now();
     }
 
-    public Usuario(String username, String password, String rol, Long barberiaId) {
+    // Constructor actualizado para Consultorio Médico
+    public Usuario(String username, String password, String rol, Long clinicaId) {
         this.username = username;
         this.password = password;
         this.rol = rol;
-        this.barberiaId = (barberiaId != null) ? barberiaId : 1L;
+        this.clinicaId = (clinicaId != null) ? clinicaId : 1L;
         this.creado = LocalDateTime.now();
     }
 
     // --- GETTERS Y SETTERS ---
     public Long getId() { return id; }
+    
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
+    
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+    
     public String getRol() { return rol; }
     public void setRol(String rol) { this.rol = rol; }
-    public Long getBarberiaId() { return barberiaId; }
-    public void setBarberiaId(Long barberiaId) { this.barberiaId = barberiaId; }
+    
+    public Long getClinicaId() { return clinicaId; }
+    public void setClinicaId(Long clinicaId) { this.clinicaId = clinicaId; }
+    
     public LocalDateTime getCreado() { return creado; }
 }
